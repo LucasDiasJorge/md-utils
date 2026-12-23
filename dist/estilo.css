@@ -1,7 +1,7 @@
 /*
  * md-utils: o visual do leitor (.mdu-markdown) e do editor (.mdu-editor).
  *
- * As cores e medidas são variáveis --mdu-*. Para trocar, defina-as na sua página:
+ * O tema é preto e branco. As cores e medidas são variáveis --mdu-*. Para trocar, defina-as na sua página:
  *
  *   :root { --mdu-destaque: #7c3aed; --mdu-raio: 4px; }
  *
@@ -10,18 +10,18 @@
  */
 
 :where(:root) {
-  --mdu-fundo: light-dark(#ffffff, #1c1c1f);
-  --mdu-fundo-2: light-dark(#f6f6f7, #26262a);
-  --mdu-fundo-3: light-dark(#ececee, #323237);
-  --mdu-borda: light-dark(#e2e2e5, #38383d);
-  --mdu-borda-forte: light-dark(#c6c6cc, #55555c);
-  --mdu-texto: light-dark(#1d1d20, #ececef);
-  --mdu-texto-2: light-dark(#4d4d55, #b9b9c0);
-  --mdu-texto-3: light-dark(#6e6e77, #93939c);
-  --mdu-destaque: light-dark(#2563eb, #7aa7ff);
-  --mdu-destaque-suave: light-dark(#dbe6ff, #263553);
-  --mdu-ok: light-dark(#1a7f45, #6fcf97);
-  --mdu-raio: 8px;
+  --mdu-fundo: light-dark(#ffffff, #000000);
+  --mdu-fundo-2: light-dark(#fafafa, #0d0d0d);
+  --mdu-fundo-3: light-dark(#f0f0f0, #1f1f1f);
+  --mdu-borda: light-dark(#e5e5e5, #2b2b2b);
+  --mdu-borda-forte: light-dark(#bdbdbd, #5c5c5c);
+  --mdu-texto: light-dark(#000000, #ffffff);
+  --mdu-texto-2: light-dark(#404040, #c4c4c4);
+  --mdu-texto-3: light-dark(#6e6e6e, #969696);
+  /* Sem cor: o destaque é o contraste. Troque aqui para usar a cor da sua marca. */
+  --mdu-destaque: light-dark(#000000, #ffffff);
+  --mdu-sobre-destaque: light-dark(#ffffff, #000000);
+  --mdu-raio: 4px;
   --mdu-fonte: inherit;
   --mdu-fonte-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
   /* A altura mínima da área de escrever. */
@@ -49,6 +49,13 @@
   & *::after {
     box-sizing: border-box;
   }
+}
+
+.mdu-markdown::selection,
+.mdu-markdown ::selection,
+.mdu-fonte::selection {
+  background: var(--mdu-destaque);
+  color: var(--mdu-sobre-destaque);
 }
 
 /* --- O documento formatado (ver e editar) ---------------------------------- */
@@ -218,30 +225,30 @@
 .mdu-modos {
   display: inline-flex;
   align-self: flex-start;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--mdu-raio);
-  background: var(--mdu-fundo-3);
+  gap: 16px;
   font-family: var(--mdu-fonte);
 }
 
 .mdu-modos button {
   margin: 0;
-  padding: 5px 14px;
+  padding: 4px 0;
   border: none;
-  border-radius: calc(var(--mdu-raio) - 2px);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: none;
-  color: var(--mdu-texto-2);
+  color: var(--mdu-texto-3);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 
-/* Contorno além do fundo: no escuro, só a diferença de fundo quase não aparece. */
-.mdu-modos button.mdu-escolhido {
-  background: var(--mdu-fundo);
+.mdu-modos button:hover {
   color: var(--mdu-texto);
-  box-shadow: 0 0 0 1px var(--mdu-borda-forte);
+}
+
+.mdu-modos button.mdu-escolhido {
+  border-bottom-color: var(--mdu-destaque);
+  color: var(--mdu-texto);
 }
 
 :is(.mdu-modos, .mdu-barra) button:focus-visible {
@@ -262,7 +269,6 @@
 .mdu-visual:focus-within,
 .mdu-fonte:focus {
   border-color: var(--mdu-destaque);
-  box-shadow: 0 0 0 3px var(--mdu-destaque-suave);
 }
 
 .mdu-fonte {
@@ -316,7 +322,7 @@
   margin: 0;
   padding: 0 8px;
   border: none;
-  border-radius: calc(var(--mdu-raio) - 3px);
+  border-radius: calc(var(--mdu-raio) - 1px);
   background: none;
   color: var(--mdu-texto-2);
   font: inherit;
@@ -337,10 +343,10 @@
   color: var(--mdu-texto);
 }
 
-.mdu-barra button.mdu-ativo {
-  background: var(--mdu-fundo-3);
-  color: var(--mdu-texto);
-  box-shadow: inset 0 0 0 1px var(--mdu-borda-forte);
+.mdu-barra button.mdu-ativo,
+.mdu-barra button.mdu-ativo:hover {
+  background: var(--mdu-destaque);
+  color: var(--mdu-sobre-destaque);
 }
 
 .mdu-barra button.mdu-forte {
@@ -415,7 +421,7 @@
 
 .mdu-documento li.mdu-feita::before {
   content: "☑";
-  color: var(--mdu-ok);
+  color: var(--mdu-texto);
 }
 
 .mdu-documento .mdu-tabela :is(th, td) {

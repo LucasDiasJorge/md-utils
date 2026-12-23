@@ -1,0 +1,168 @@
+/* A página do comando `md-utils`: a lista à esquerda, o documento à direita. */
+
+:root {
+  color-scheme: light dark;
+  --mdu-altura: 60vh;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  margin: 0;
+  background: var(--mdu-fundo);
+  color: var(--mdu-texto);
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+
+aside {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100vh;
+  padding: 16px 12px;
+  border-right: 1px solid var(--mdu-borda);
+}
+
+h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+
+input,
+button {
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--mdu-borda-forte);
+  border-radius: var(--mdu-raio);
+  background: var(--mdu-fundo);
+  color: var(--mdu-texto);
+  font: inherit;
+  font-size: 14px;
+}
+
+button {
+  cursor: pointer;
+}
+
+:is(input, button):focus-visible {
+  outline: 2px solid var(--mdu-destaque);
+  outline-offset: -1px;
+}
+
+#lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#lista button {
+  display: block;
+  width: 100%;
+  border-color: transparent;
+  background: none;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+#lista button:not([aria-current]):hover {
+  background: var(--mdu-fundo-3);
+}
+
+#lista button[aria-current] {
+  background: var(--mdu-destaque);
+  color: var(--mdu-sobre-destaque);
+}
+
+#lista small {
+  display: block;
+  opacity: 0.65;
+}
+
+#novo {
+  display: flex;
+  gap: 6px;
+}
+
+#novo input {
+  flex: 1;
+}
+
+main {
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 16px 24px 32px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 38px;
+  margin-bottom: 12px;
+}
+
+#nome {
+  overflow-wrap: anywhere;
+}
+
+#situacao {
+  flex: 1;
+  color: var(--mdu-texto-3);
+  font-size: 13px;
+}
+
+#aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--mdu-destaque);
+  border-radius: var(--mdu-raio);
+}
+
+#aviso span {
+  flex: 1 1 260px;
+}
+
+.vazio {
+  color: var(--mdu-texto-3);
+}
+
+@media (max-width: 760px) {
+  body {
+    display: block;
+  }
+
+  aside {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--mdu-borda);
+  }
+
+  #lista {
+    max-height: 30vh;
+  }
+
+  main {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>md-utils</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/estilo.css" />
+    <link rel="stylesheet" href="/app/app.css" />
+    <script type="module" src="/app/app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <h1 id="pasta">md-utils</h1>
+      <input id="filtro" type="search" placeholder="Procurar documento" aria-label="Procurar documento" />
+      <nav id="lista" aria-label="Documentos"></nav>
+      <form id="novo">
+        <input name="caminho" placeholder="novo.md" aria-label="Nome do novo documento" required />
+        <button>Criar</button>
+      </form>
+    </aside>
+    <main>
+      <header>
+        <strong id="nome"></strong>
+        <span id="situacao" role="status"></span>
+        <span id="modos"></span>
+      </header>
+      <div id="aviso" role="alert" hidden></div>
+      <div id="documento"></div>
+    </main>
+  </body>
+</html>

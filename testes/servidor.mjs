@@ -10,9 +10,10 @@ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 export function servir(porta = 0) {
   const servidor = createServer(async (pedido, resposta) => {
     const caminho = normalize(decodeURIComponent(new URL(pedido.url, "http://x").pathname));
+    if (caminho === "/") return resposta.writeHead(302, { location: "/exemplos/index.html" }).end();
     try {
-      const corpo = await readFile(join(RAIZ, caminho === "/" ? "/exemplos/index.html" : caminho));
-      resposta.setHeader("content-type", TIPOS[extname(caminho === "/" ? ".html" : caminho)] ?? "text/html; charset=utf-8");
+      const corpo = await readFile(join(RAIZ, caminho));
+      resposta.setHeader("content-type", TIPOS[extname(caminho)] ?? "text/html; charset=utf-8");
       resposta.end(corpo);
     } catch {
       resposta.statusCode = 404;

@@ -1,0 +1,121 @@
+# Publica a release da versão que está na main: o programa para Windows e Linux
+# e o front pronto. Só roda quando alguém clica: Actions › Publicar release.
+name: Publicar release
+
+on:
+  workflow_dispatch:
+    inputs:
+      rascunho:
+        description: Deixar como rascunho, para testar os arquivos antes de publicar
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  conferir:
+    name: Conferir
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Só a partir da main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Escolha a branch main em Run workflow."
+          exit 1
+      - name: Versão igual nos dois lados e ainda não publicada
+        id: versao
+        run: |
+          versao=$(node -p 'require("./package.json").version')
+          rust=$(sed -n 's/^version = "\(.*\)"$/\1/p' backend/Cargo.toml | head -1)
+          if [ "$versao" != "$rust" ]; then
+            echo "::error::package.json está na $versao e backend/Cargo.toml na $rust."
+            exit 1
+          fi
+          tag=$(git ls-remote --tags origin "refs/tags/v$versao")
+          if [ -n "$tag" ]; then
+            echo "::error::A v$versao já foi publicada. Suba a versão antes de publicar outra."
+            exit 1
+          fi
+          echo "versao=$versao" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm test
+      - name: A dist/ do commit é a do código
+        run: |
+          git add --all dist
+          git diff --cached --exit-code --stat -- dist
+      - name: Front pronto
+        run: cd dist && zip -r ../md-utils-front.zip . -x 'app/*'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: front
+          path: md-utils-front.zip
+          if-no-files-found: error
+
+  programa:
+    name: Programa (${{ matrix.nome }})
+    needs: conferir
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - { nome: windows, sistema: windows-latest, alvo: x86_64-pc-windows-msvc, gerado: md-utils.exe, arquivo: md-utils-windows.exe }
+          - { nome: linux, sistema: ubuntu-24.04, alvo: x86_64-unknown-linux-musl, gerado: md-utils, arquivo: md-utils-linux }
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    env:
+      # Sem depender de nada instalado no computador de quem baixa.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v6
+      - run: rustup target add ${{ matrix.alvo }}
+      - run: cargo test --locked --target ${{ matrix.alvo }}
+      - run: cargo build --release --locked --target ${{ matrix.alvo }}
+      - run: mv target/${{ matrix.alvo }}/release/${{ matrix.gerado }} ${{ matrix.arquivo }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.nome }}
+          path: backend/${{ matrix.arquivo }}
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar
+    needs: [conferir, programa]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSAO: ${{ needs.conferir.outputs.versao }}
+      RASCUNHO: ${{ inputs.rascunho }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: arquivos
+          merge-multiple: true
+      - name: Criar a release
+        run: |
+          (cd arquivos && sha256sum -b -- * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt . && cat SHA256SUMS.txt)
+          cat > notas.md <<'FIM'
+          **Para testar:** baixe o arquivo do seu sistema, ponha numa pasta com `.md` e abra. O navegador abre com os documentos dela.
+
+          - `md-utils-windows.exe`: Windows. O programa não é assinado; no aviso do SmartScreen, clique em **Mais informações › Executar assim mesmo**.
+          - `md-utils-linux`: Linux (rode `chmod +x md-utils-linux` antes).
+          - `md-utils-front.zip`: só o editor (JS e CSS), para usar em outro projeto.
+          FIM
+          opcoes=()
+          if [ "$RASCUNHO" = "true" ]; then opcoes+=(--draft); fi
+          gh release create "v$VERSAO" arquivos/* --target "$GITHUB_SHA" --title "md-utils $VERSAO" --notes-file notas.md "${opcoes[@]}"

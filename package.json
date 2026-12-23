@@ -11,11 +11,13 @@
     "./estilo.css": "./dist/estilo.css"
   },
   "types": "./dist/index.d.ts",
-  "files": ["dist"],
+  "files": ["dist", "!dist/app"],
   "scripts": {
-    "build": "tsc && node -e \"fs.copyFileSync('src/estilo.css','dist/estilo.css')\"",
+    "build": "tsc && node -e \"for (const f of ['estilo.css','app/index.html','app/app.css']) fs.copyFileSync('src/'+f,'dist/'+f)\"",
+    "app": "npm run build && cargo run --manifest-path backend/Cargo.toml --",
     "exemplo": "npm run build && node testes/servidor.mjs 4173",
-    "test": "npm run build && node --test testes/*.test.mjs"
+    "prints": "npm run build && cargo build --manifest-path backend/Cargo.toml && node testes/prints.mjs",
+    "test": "npm run build && cargo test --manifest-path backend/Cargo.toml && node --test testes/*.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0",
