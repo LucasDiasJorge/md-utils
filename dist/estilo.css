@@ -1,0 +1,436 @@
+/*
+ * md-utils: o visual do leitor (.mdu-markdown) e do editor (.mdu-editor).
+ *
+ * As cores e medidas são variáveis --mdu-*. Para trocar, defina-as na sua página:
+ *
+ *   :root { --mdu-destaque: #7c3aed; --mdu-raio: 4px; }
+ *
+ * Claro ou escuro: segue o `color-scheme` da página. Para forçar num pedaço
+ * dela, use data-mdu-tema="claro" ou data-mdu-tema="escuro" em volta.
+ */
+
+:where(:root) {
+  --mdu-fundo: light-dark(#ffffff, #1c1c1f);
+  --mdu-fundo-2: light-dark(#f6f6f7, #26262a);
+  --mdu-fundo-3: light-dark(#ececee, #323237);
+  --mdu-borda: light-dark(#e2e2e5, #38383d);
+  --mdu-borda-forte: light-dark(#c6c6cc, #55555c);
+  --mdu-texto: light-dark(#1d1d20, #ececef);
+  --mdu-texto-2: light-dark(#4d4d55, #b9b9c0);
+  --mdu-texto-3: light-dark(#6e6e77, #93939c);
+  --mdu-destaque: light-dark(#2563eb, #7aa7ff);
+  --mdu-destaque-suave: light-dark(#dbe6ff, #263553);
+  --mdu-ok: light-dark(#1a7f45, #6fcf97);
+  --mdu-raio: 8px;
+  --mdu-fonte: inherit;
+  --mdu-fonte-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  /* A altura mínima da área de escrever. */
+  --mdu-altura: 320px;
+  /* Onde a barra gruda ao rolar (a altura do seu cabeçalho fixo, se houver). */
+  --mdu-topo: 0px;
+}
+
+[data-mdu-tema="claro"] {
+  color-scheme: light;
+}
+
+[data-mdu-tema="escuro"] {
+  color-scheme: dark;
+}
+
+.mdu-editor,
+.mdu-visual,
+.mdu-markdown,
+.mdu-fonte,
+.mdu-modos {
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+}
+
+/* --- O documento formatado (ver e editar) ---------------------------------- */
+
+.mdu-markdown {
+  color: var(--mdu-texto);
+  font-family: var(--mdu-fonte);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* Zera o que a página define para os elementos soltos. */
+.mdu-markdown :where(p, h1, h2, h3, h4, ul, ol, li, pre, blockquote, hr, table) {
+  margin: 0;
+  padding: 0;
+}
+
+.mdu-markdown > * + *,
+.mdu-markdown blockquote > * + * {
+  margin-top: 0.7em;
+}
+
+.mdu-markdown :is(h1, h2, h3, h4) {
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.mdu-markdown h1 {
+  font-size: 1.7em;
+}
+
+.mdu-markdown h2 {
+  font-size: 1.3em;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--mdu-borda);
+}
+
+.mdu-markdown :is(h3, h4) {
+  font-size: 1.08em;
+}
+
+.mdu-markdown > * + h2 {
+  margin-top: 1.3em;
+}
+
+.mdu-markdown > * + :is(h3, h4) {
+  margin-top: 1.1em;
+}
+
+.mdu-markdown ul {
+  list-style: disc;
+}
+
+.mdu-markdown ol {
+  list-style: decimal;
+}
+
+.mdu-markdown :is(ul, ol) {
+  padding-left: 1.6em;
+}
+
+.mdu-markdown li + li,
+.mdu-markdown li > :is(ul, ol, pre, blockquote, .mdu-tabela-envoltorio) {
+  margin-top: 0.25em;
+}
+
+.mdu-markdown li.mdu-tarefa {
+  list-style: none;
+  margin-left: -1.4em;
+}
+
+.mdu-markdown .mdu-caixa {
+  color: var(--mdu-texto-3);
+}
+
+.mdu-markdown li.mdu-feita {
+  color: var(--mdu-texto-2);
+}
+
+.mdu-markdown :is(code, pre) {
+  font-family: var(--mdu-fonte-mono);
+  font-size: 0.92em;
+  /* Sem ligaduras: "<!--" e "-->" virariam setas em algumas fontes. */
+  font-variant-ligatures: none;
+}
+
+.mdu-markdown code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--mdu-fundo-3);
+  color: inherit;
+}
+
+.mdu-markdown pre {
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--mdu-borda);
+  border-radius: var(--mdu-raio);
+  background: var(--mdu-fundo-2);
+  color: inherit;
+  white-space: pre;
+}
+
+.mdu-markdown pre code {
+  padding: 0;
+  background: none;
+  font-size: 1em;
+}
+
+.mdu-markdown blockquote {
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--mdu-borda-forte);
+  color: var(--mdu-texto-2);
+}
+
+.mdu-markdown hr {
+  height: 0;
+  border: none;
+  border-top: 1px solid var(--mdu-borda);
+}
+
+.mdu-markdown .mdu-link {
+  color: var(--mdu-destaque);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mdu-markdown .mdu-tabela-envoltorio {
+  overflow-x: auto;
+  border: 1px solid var(--mdu-borda);
+  border-radius: var(--mdu-raio);
+}
+
+.mdu-markdown .mdu-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.mdu-markdown .mdu-tabela :is(th, td) {
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 1px solid var(--mdu-borda);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mdu-markdown .mdu-tabela th {
+  background: var(--mdu-fundo-2);
+  color: var(--mdu-texto-2);
+  font-weight: 600;
+}
+
+.mdu-markdown .mdu-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* --- Visual | Markdown ------------------------------------------------------- */
+
+.mdu-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mdu-modos {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--mdu-raio);
+  background: var(--mdu-fundo-3);
+  font-family: var(--mdu-fonte);
+}
+
+.mdu-modos button {
+  margin: 0;
+  padding: 5px 14px;
+  border: none;
+  border-radius: calc(var(--mdu-raio) - 2px);
+  background: none;
+  color: var(--mdu-texto-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Contorno além do fundo: no escuro, só a diferença de fundo quase não aparece. */
+.mdu-modos button.mdu-escolhido {
+  background: var(--mdu-fundo);
+  color: var(--mdu-texto);
+  box-shadow: 0 0 0 1px var(--mdu-borda-forte);
+}
+
+:is(.mdu-modos, .mdu-barra) button:focus-visible {
+  outline: 2px solid var(--mdu-destaque);
+  outline-offset: -2px;
+}
+
+/* --- Editor visual ------------------------------------------------------------- */
+
+.mdu-visual,
+.mdu-fonte {
+  border: 1px solid var(--mdu-borda-forte);
+  border-radius: var(--mdu-raio);
+  background: var(--mdu-fundo);
+  color: var(--mdu-texto);
+}
+
+.mdu-visual:focus-within,
+.mdu-fonte:focus {
+  border-color: var(--mdu-destaque);
+  box-shadow: 0 0 0 3px var(--mdu-destaque-suave);
+}
+
+.mdu-fonte {
+  display: block;
+  width: 100%;
+  min-height: calc(var(--mdu-altura) + 42px);
+  margin: 0;
+  padding: 16px;
+  outline: none;
+  resize: vertical;
+  font-family: var(--mdu-fonte-mono);
+  font-size: 13px;
+  font-variant-ligatures: none;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+/* Fica à vista enquanto o documento rola. */
+.mdu-barra {
+  position: sticky;
+  top: var(--mdu-topo);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  padding: 6px;
+  border-bottom: 1px solid var(--mdu-borda);
+  border-radius: var(--mdu-raio) var(--mdu-raio) 0 0;
+  background: var(--mdu-fundo);
+  font-family: var(--mdu-fonte);
+}
+
+.mdu-barra .mdu-grupo {
+  display: flex;
+  gap: 2px;
+}
+
+.mdu-barra .mdu-grupo[hidden] {
+  display: none;
+}
+
+.mdu-barra .mdu-grupo:not(:last-child) {
+  padding-right: 6px;
+  margin-right: 6px;
+  border-right: 1px solid var(--mdu-borda);
+}
+
+.mdu-barra button {
+  min-width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: none;
+  border-radius: calc(var(--mdu-raio) - 3px);
+  background: none;
+  color: var(--mdu-texto-2);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mdu-barra button code {
+  padding: 0;
+  background: none;
+  font-family: var(--mdu-fonte-mono);
+}
+
+.mdu-barra button:hover:not(:disabled) {
+  background: var(--mdu-fundo-3);
+  color: var(--mdu-texto);
+}
+
+.mdu-barra button.mdu-ativo {
+  background: var(--mdu-fundo-3);
+  color: var(--mdu-texto);
+  box-shadow: inset 0 0 0 1px var(--mdu-borda-forte);
+}
+
+.mdu-barra button.mdu-forte {
+  color: var(--mdu-destaque);
+  font-weight: 600;
+}
+
+.mdu-barra button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mdu-documento {
+  min-height: var(--mdu-altura);
+  padding: 16px 20px 24px;
+  outline: none;
+  cursor: text;
+  /* Sem isto, o navegador trocaria os espaços digitados por espaços especiais. */
+  white-space: pre-wrap;
+}
+
+.mdu-documento :is(p, li) {
+  position: relative;
+}
+
+/* A ajuda em cinza das linhas vazias. É só desenho: não entra no arquivo. */
+.mdu-documento :is(p, li)[data-ajuda]::after {
+  content: attr(data-ajuda);
+  color: var(--mdu-texto-3);
+  pointer-events: none;
+}
+
+.mdu-documento p[data-ajuda]::after,
+.mdu-documento li[data-ajuda]:has(> br:first-child)::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.mdu-documento li.mdu-tarefa[data-ajuda]:has(> br:first-child)::after {
+  left: 1.7em;
+}
+
+/* Os comentários do arquivo (<!-- … -->): uma orientação para quem escreve. */
+.mdu-documento .mdu-dica {
+  color: var(--mdu-texto-3);
+  font-size: 0.92em;
+  font-style: italic;
+  cursor: text;
+  user-select: none;
+}
+
+.mdu-documento > .mdu-dica,
+.mdu-documento > .mdu-dica + * {
+  margin-top: 0.35em;
+}
+
+/* A caixa fica no recuo do item (o clique nela é tratado no editor). */
+.mdu-documento li.mdu-tarefa {
+  margin-left: -1.6em;
+  padding-left: 1.7em;
+}
+
+.mdu-documento li.mdu-tarefa::before {
+  content: "☐";
+  position: absolute;
+  top: 0;
+  left: 0.2em;
+  color: var(--mdu-texto-2);
+  cursor: pointer;
+}
+
+.mdu-documento li.mdu-feita::before {
+  content: "☑";
+  color: var(--mdu-ok);
+}
+
+.mdu-documento .mdu-tabela :is(th, td) {
+  min-width: 90px;
+}
+
+@media (pointer: coarse) {
+  /* Abaixo de 16px, o iPhone dá zoom ao focar. Botões maiores, para o dedo. */
+  .mdu-documento,
+  .mdu-fonte {
+    font-size: 16px;
+  }
+
+  .mdu-barra button {
+    min-width: 36px;
+    height: 36px;
+  }
+}

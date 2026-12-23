@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>md-utils: exemplo</title>
+    <link rel="stylesheet" href="../dist/estilo.css" />
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      .colunas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+        gap: 32px;
+      }
+      .colunas > * {
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>md-utils</h1>
+    <div class="colunas">
+      <section>
+        <h2>Editar</h2>
+        <div id="editar"></div>
+      </section>
+      <section>
+        <h2>Ver</h2>
+        <div id="ver"></div>
+      </section>
+    </div>
+    <script type="module">
+      import { editorMarkdown, renderizarMarkdown } from "../dist/index.js";
+
+      const ver = document.querySelector("#ver");
+      const mostrar = (md) => ver.replaceChildren(renderizarMarkdown(md));
+
+      const editor = editorMarkdown({
+        texto: `# Viagem para Ouro Preto
+
+## Resumo
+<!-- Em 2 ou 3 frases: para onde, quando e com quem. -->
+Três dias em **setembro**, de carro. O roteiro completo está no [mapa](https://www.openstreetmap.org).
+
+## Tarefas
+- [x] Reservar a pousada
+- [ ] Revisar o carro
+
+## Decisões
+- D-01: Sair na sexta depois do almoço
+
+## Gastos
+
+| Item | Valor |
+|---|---|
+| Pousada | R$ 640 |
+| Combustível | R$ 280 |
+
+> Levar casaco: à noite esfria.
+`,
+        rotulo: "Plano da viagem",
+        atalhos: [
+          { rotulo: "+ Tarefa", dica: "Nova tarefa", secao: "Tarefas", tarefa: true },
+          { rotulo: "+ Decisão", dica: "Nova decisão, já numerada", secao: "Decisões", prefixo: "D-" },
+        ],
+        aoMudar: mostrar,
+        aoSalvar: (md) => console.log("salvar", md),
+      });
+      document.querySelector("#editar").append(editor.elemento);
+      mostrar(editor.texto());
+    </script>
+  </body>
+</html>

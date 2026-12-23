@@ -1,0 +1,24 @@
+{
+  "name": "md-utils",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ver e editar Markdown na mesma tela, sem ver a sintaxe. TypeScript puro, sem dependências.",
+  "repository": "github:LucasDiasJorge/md-utils",
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./estilo.css": "./dist/estilo.css"
+  },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc && node -e \"fs.copyFileSync('src/estilo.css','dist/estilo.css')\"",
+    "exemplo": "npm run build && node testes/servidor.mjs 4173",
+    "test": "npm run build && node --test testes/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "typescript": "^5.9.3"
+  }
+}
