@@ -2,6 +2,7 @@
 name = "md-utils"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 publish = false
 description = "Lista, lê e salva os .md de uma pasta, e abre o editor do md-utils no navegador."
 repository = "https://github.com/LucasDiasJorge/md-utils"

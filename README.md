@@ -233,3 +233,7 @@ O workflow testa e gera os arquivos no Windows e no Linux, e cria a release com 
 ---
 
 Este editor nasceu no [Crivo](https://github.com/LucasDiasJorge/Crivo).
+
+## Licença
+
+[MIT](LICENSE).
